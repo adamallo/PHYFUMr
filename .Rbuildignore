@@ -8,3 +8,5 @@
 ^\\.AppleDouble$
 ^\\._.*$
 manual_tests*
+^\.positai$
+^\.claude$

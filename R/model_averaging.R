@@ -804,6 +804,10 @@ model_average <- function(file_dir,
                                                                                x = run_names))
   runs_info[,`:=`(patient=gsub(basename_regex,"",run_names))]
 
+  if(!identical(sort(runs_info[,unique(patient)]),sort(pp_table$patient))){
+    stop("Patients differ between posterior calculation and posterior samples. Check your input options")
+  }
+
   # Main patient loop, returning a list with a stats data.table and summary tree per patient
   result_list <- lapply(runs_info[,unique(patient)],
                         function(this_patient){

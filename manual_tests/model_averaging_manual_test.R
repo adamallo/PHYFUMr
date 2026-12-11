@@ -8,19 +8,19 @@ runsFolder <- "runs"
 
 out_dir <- paste(sep="/",baseDir,"analysesFinal/overS")
 out_tree_dir <- out_dir
-#out_trace_dir <- paste(sep="/",baseDir,"marginalizedRuns")
+out_trace_dir <- paste(sep="/",baseDir,"runs/overS")
 
 dir.create(out_dir,showWarnings = FALSE,recursive = TRUE)
+dir.create(out_trace_dir,showWarnings = FALSE,recursive = TRUE)
 
 #system(paste("ratarmount -u",mountDir)) ##Just in case something was mounted before
 #system(paste("ratarmount",tarFile,mountDir))
-
 
 #all_results <- model_average(file_dir = paste(sep="/",mountDir,runsFolder),
 #Single function
 all_results <- model_average(file_dir = paste(sep="/",baseDir,runsFolder),
                              out_dir = out_dir,
-                             out_trace_dir = NULL,
+                             out_trace_dir = out_trace_dir,
                              out_tree_dir = out_tree_dir,
                              mle_file = "~/projects/flipFlop/latestG22/tissueUnspecificSelection/nf/analyses/MLE_filtered.csv",
                              n_cells_regex = ".*s([0-9]+).*",
@@ -32,9 +32,9 @@ all_results <- model_average(file_dir = paste(sep="/",baseDir,runsFolder),
 trees_files <- list.files(paste(sep="/",baseDir,runsFolder),pattern = "EAN.*.trees$",recursive = T,full.names = T)
 single_result <- model_average_patient(trees_files = trees_files,
                                        out_dir = out_dir,
-                                       out_trace_dir = NULL,
+                                       out_trace_dir = out_trace_dir,
                                        out_tree_dir = out_tree_dir,
-                                       mle_file = "~/projects/flipFlop/latestG22/tissueUnspecificSelection/nf/analyses/MLE.csv",
+                                       mle_file = "~/projects/flipFlop/latestG22/tissueUnspecificSelection/nf/analyses/MLE_filtered.csv",
                                        n_cells_regex = ".*s([0-9]+).*",
                                        basename_regex = "_s[0-9]+.*",
                                        n_cores = 2,
@@ -56,20 +56,20 @@ runs_info[,`:=`(patient=gsub("_s[0-9]+.*","",run_names))]
 for (this_patient in runs_info[,unique(patient)]){
   trees_files <- list.files(paste(sep="/",baseDir,runsFolder),pattern = paste0(this_patient,".*.trees$"),recursive = T,full.names = T)
   invisible(model_average_patient(trees_files = trees_files,
-                                         out_dir = out_dir,
-                                         out_trace_dir = NULL,
-                                         out_tree_dir = out_tree_dir,
-                                         mle_file = "~/projects/flipFlop/latestG22/tissueUnspecificSelection/nf/analyses/MLE.csv",
-                                         n_cells_regex = ".*s([0-9]+).*",
-                                         basename_regex = "_s[0-9]+.*",
-                                         n_cores = 2,
-                                         treeannotator_args = c("-type","mcc")))
+                                  out_dir = out_dir,
+                                  out_trace_dir = out_trace_dir,
+                                  out_tree_dir = out_tree_dir,
+                                  mle_file = "~/projects/flipFlop/latestG22/tissueUnspecificSelection/nf/analyses/MLE_filtered.csv",
+                                  n_cells_regex = ".*s([0-9]+).*",
+                                  basename_regex = "_s[0-9]+.*",
+                                  n_cores = 2,
+                                  treeannotator_args = c("-type","mcc")))
 }
 
 #Gather after distribution
 all_results_gathered <- model_average_gather(out_dir = out_dir,
-                             n_cells_regex = ".*s([0-9]+).*",
-                             basename_regex = "_s[0-9]+.*")
+                                             n_cells_regex = ".*s([0-9]+).*",
+                                             basename_regex = "_s[0-9]+.*")
 
 #Reformat to old format
 library(data.table)
