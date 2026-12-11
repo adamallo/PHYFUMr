@@ -654,8 +654,12 @@ model_average_patient <- function(trees_files,
     #Trees
     ape::write.nexus(averaged_trace$trees, file = out_trees_file)
 
-    #Continuous params
-    writeLines(c("# Marginalizing over S after Phyfum",paste0("# ",lubridate::now()),paste0(collapse=",",c("# arguments:",args))),out_log_file)
+    # Comment continuation lines when R wraps the arguments.
+    args_text <- paste0(c("# arguments:", args), collapse = ",")
+    args_text <- gsub("\r\n|\r|\n", "\n# ", args_text)
+    writeLines(c("# Marginalizing over S after Phyfum",
+                 paste0("# ", lubridate::now()),
+                 args_text), out_log_file)
     suppressWarnings(utils::write.table(averaged_trace$ptable, file = out_log_file,quote = FALSE,row.names = FALSE,sep = "\t",append = TRUE))
   }
 
